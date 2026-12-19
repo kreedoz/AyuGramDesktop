@@ -1,0 +1,44 @@
+--- a/ui/basic.style
++++ b/ui/basic.style
+@@ -104,8 +104,8 @@
+ linkFont: normalFont;
+ linkFontOver: font(fsize underline);
+ 
+-roundRadiusLarge: 6px;
+-roundRadiusSmall: 3px;
++roundRadiusLarge: 10px;
++roundRadiusSmall: 5px;
+ 
+ dateRadius: roundRadiusLarge;
+ 
+--- a/ui/layers/layers.style
++++ b/ui/layers/layers.style
+@@ -35,7 +35,7 @@
+ }
+ 
+ boxDuration: 200;
+-boxRadius: 6px;
++boxRadius: 16px;
+ 
+ boxButtonFont: font(boxFontSize semibold);
+ defaultBoxButtonTextStyle: TextStyle(semiboldTextStyle) {
+--- a/ui/widgets/widgets.style
++++ b/ui/widgets/widgets.style
+@@ -715,7 +715,7 @@
+ 	color: windowBgOver;
+ }
+ 
+-buttonRadius: 4px;
++buttonRadius: 10px;
+ 
+ defaultActiveButton: RoundButton {
+ 	textFg: activeButtonFg;
+@@ -1258,7 +1258,7 @@
+ 	check: defaultPeerListCheck;
+ }
+ 
+-innerDropdownRadius: 8px;
++innerDropdownRadius: 12px;
+ defaultInnerDropdown: InnerDropdown {
+ 	padding: margins(10px, 10px, 10px, 10px);
+ 	shadow: roundShadowRadius8px;

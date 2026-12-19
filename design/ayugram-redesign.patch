@@ -1,0 +1,61 @@
+--- a/Telegram/SourceFiles/ui/chat/chat.style
++++ b/Telegram/SourceFiles/ui/chat/chat.style
+@@ -324,8 +324,8 @@
+ }
+ historyInfoToastIcon: icon {{ "toast/info", toastFg }};
+ 
+-bubbleRadiusSmall: roundRadiusLarge;
+-bubbleRadiusLarge: 16px;
++bubbleRadiusSmall: 6px;
++bubbleRadiusLarge: 18px;
+ 
+ historyPhotoLeft: 14px;
+ historyPhotoBubbleMinWidth: 200px;
+--- a/Telegram/SourceFiles/dialogs/dialogs.style
++++ b/Telegram/SourceFiles/dialogs/dialogs.style
+@@ -315,7 +315,7 @@
+ dialogsFilter: InputField(defaultInputField) {
+ 	textBg: filterInputInactiveBg;
+ 	textBgActive: filterInputActiveBg;
+-	textMargins: margins(12px, 8px, 30px, 5px);
++	textMargins: margins(12px, 11px, 30px, 5px);
+ 
+ 	placeholderFg: placeholderFg;
+ 	placeholderFgActive: placeholderFgActive;
+@@ -331,12 +331,12 @@
+ 
+ 	border: 3px;
+ 	borderActive: 2px;
+-	borderRadius: 18px;
++	borderRadius: 12px;
+ 	borderDenominator: 2;
+ 
+ 	style: defaultTextStyle;
+ 
+-	heightMin: 35px;
++	heightMin: 38px;
+ }
+ dialogsCancelSearchInPeer: IconButton(dialogsMenuToggle) {
+ 	icon: icon {{ "dialogs/dialogs_cancel_search", dialogsMenuIconFg }};
+--- a/Telegram/SourceFiles/core/core_settings.h
++++ b/Telegram/SourceFiles/core/core_settings.h
+@@ -1203,7 +1203,7 @@
+ 	QByteArray _tonsiteStorageToken;
+ 	rpl::variable<int> _ivZoom = 0;
+ 	Media::VideoQuality _videoQuality;
+-	rpl::variable<bool> _chatFiltersHorizontal = false;
++	rpl::variable<bool> _chatFiltersHorizontal = true;
+ 	rpl::variable<Ui::ChatsFiltersTabsMode> _chatFiltersTabsMode
+ 		= Ui::ChatsFiltersTabsMode::Default;
+ 	base::flat_map<QByteArray, QByteArray> _prefs;
+--- a/Telegram/SourceFiles/ayu/ayu_settings.h
++++ b/Telegram/SourceFiles/ayu/ayu_settings.h
+@@ -743,7 +743,7 @@
+ 	rpl::variable<bool> _improveLinkPreviews = false;
+ 	rpl::variable<bool> _crashReporting = true;
+ 	rpl::variable<bool> _reduceNetworkActivity = false;
+-	rpl::variable<int> _avatarCorners = 23;
++	rpl::variable<int> _avatarCorners = 13;
+ 	rpl::variable<bool> _singleCornerRadius = false;
+ 	rpl::variable<bool> _streamerMode = false;
+ 
