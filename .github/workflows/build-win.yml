@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 355
 
     env:
-      CONFIG: ${{ inputs.configuration }}
+      BUILD_CONFIG: ${{ inputs.configuration }}
       PREPARE_PATH: "Telegram/build/prepare/prepare.py"
       # Ключи доступа к Telegram API. Эти значения указаны в официальной инструкции репозитория
       # (docs/building-win.md). Свои ключи можно получить на https://my.telegram.org и положить
@@ -126,7 +126,8 @@ jobs:
 
           echo "$(sha256sum $TBUILD/$REPO_NAME/$PREPARE_PATH | awk '{ print $1 }')" >> CACHE_KEY.txt
           echo "$SDK" >> CACHE_KEY.txt
-          echo "$CONFIG" >> CACHE_KEY.txt
+          echo "$BUILD_CONFIG" >> CACHE_KEY.txt
+          echo "cache-v2" >> CACHE_KEY.txt
           echo "CACHE_KEY=$(sha256sum CACHE_KEY.txt | awk '{ print $1 }')" >> $GITHUB_ENV
 
           echo "Configurate git for cherry-picks."
@@ -172,7 +173,7 @@ jobs:
         continue-on-error: true
         run: |
           set CARGO_INCREMENTAL=0
-          if "%CONFIG%"=="Release" (
+          if "%BUILD_CONFIG%"=="Release" (
             %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat silent
           ) else (
             %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent
@@ -214,18 +215,18 @@ jobs:
           x64 ^
           -D TDESKTOP_API_ID=%API_ID% ^
           -D TDESKTOP_API_HASH=%API_HASH% ^
-          -D CMAKE_CONFIGURATION_TYPES=%CONFIG% ^
+          -D CMAKE_CONFIGURATION_TYPES=%BUILD_CONFIG% ^
           -D CMAKE_COMPILE_WARNING_AS_ERROR=OFF ^
           -D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT= ^
           -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
           -D DESKTOP_APP_DISABLE_CRASH_REPORTS=OFF
 
-          cmake --build ..\out --config %CONFIG% --parallel
+          cmake --build ..\out --config %BUILD_CONFIG% --parallel
 
       - name: Collect result.
         shell: pwsh
         run: |
-          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\$env:CONFIG"
+          $out = Join-Path $env:TBUILD "$env:REPO_NAME\out\$env:BUILD_CONFIG"
           New-Item -ItemType Directory -Force -Path artifact | Out-Null
           Get-ChildItem $out -File | Where-Object { $_.Extension -in '.exe','.dll' } | ForEach-Object { Copy-Item $_.FullName artifact\ }
           Get-ChildItem artifact | Format-Table Name, Length
@@ -234,6 +235,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         name: Upload artifact.
         with:
-          name: kreedozgram-x64-${{ env.CONFIG }}
+          name: kreedozgram-x64-${{ env.BUILD_CONFIG }}
           path: artifact\
           retention-days: 14
