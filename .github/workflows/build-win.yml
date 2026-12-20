@@ -56,9 +56,14 @@ jobs:
           Write-Host ('{0:N1} GB -> {1:N1} GB free' -f $before, ((Get-PSDrive C).Free / 1GB))
           exit 0
 
-      - name: Keep LF line endings (патчи рассчитаны на LF).
+      # В репозитории стоит правило "* text=auto", из-за которого на Windows файлы получают CRLF,
+      # а файлы подмодулей остаются с LF. Чтобы патчи подходили ко всему, на время клонирования и
+      # применения патчей делаем окончания строк единообразными (LF).
+      - name: Use LF line endings while cloning and patching.
         shell: bash
-        run: git config --global core.autocrlf false
+        run: |
+          git config --global core.autocrlf false
+          git config --global core.eol lf
 
       - name: Prepare directories.
         run: |
@@ -88,21 +93,27 @@ jobs:
             exit 1
           fi
           echo "== Основной патч: проверка"
-          git apply --check --verbose design/ayugram-redesign.patch
-          git apply design/ayugram-redesign.patch
+          git apply --ignore-whitespace --check --verbose design/ayugram-redesign.patch
+          git apply --ignore-whitespace design/ayugram-redesign.patch
           echo "== Патч lib_ui: проверка"
-          (cd Telegram/lib_ui && git apply --check --verbose ../../design/lib_ui.patch && git apply ../../design/lib_ui.patch)
+          (cd Telegram/lib_ui && git apply --ignore-whitespace --check --verbose ../../design/lib_ui.patch && git apply --ignore-whitespace ../../design/lib_ui.patch)
           echo "== Переименование в kreedozgram"
-          git apply --check --verbose design/rename-kreedozgram.patch
-          git apply design/rename-kreedozgram.patch
+          git apply --ignore-whitespace --check --verbose design/rename-kreedozgram.patch
+          git apply --ignore-whitespace design/rename-kreedozgram.patch
           echo "== Тема Graphite вместо встроенной ночной"
           cp design/night.tdesktop-theme Telegram/Resources/night.tdesktop-theme
           if [ "${{ inputs.newyear }}" = "true" ]; then
             echo "== Новогодний слой: проверка"
-            git apply --check --verbose design/optional/newyear-overlay.patch
-            git apply design/optional/newyear-overlay.patch
+            git apply --ignore-whitespace --check --verbose design/optional/newyear-overlay.patch
+            git apply --ignore-whitespace design/optional/newyear-overlay.patch
           fi
           echo "Редизайн применён."
+
+      - name: Restore default git line-ending settings.
+        shell: bash
+        run: |
+          git config --global --unset core.eol || true
+          git config --global --unset core.autocrlf || true
 
       - name: First set up.
         shell: bash
